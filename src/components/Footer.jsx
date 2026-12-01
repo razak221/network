@@ -42,7 +42,18 @@ export default function Footer() {
               </div>
               <div className="text-slate-300 font-medium">18+ Years Registered • GSTIN: <span className="font-mono text-amber-300">{CONTACT_CONFIG.gstin}</span></div>
               <div className="text-slate-400 text-[11px] leading-relaxed">
-                Registered Office: {CONTACT_CONFIG.studioAddress}
+                <span className="text-slate-300 font-semibold">Registered Office:</span> {CONTACT_CONFIG.studioAddress}
+              </div>
+              <div className="text-slate-400 text-[11px] leading-relaxed">
+                <span className="text-slate-300 font-semibold">Corporate Lounge:</span>{' '}
+                <a
+                  href={CONTACT_CONFIG.corporateMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-amber-300 underline decoration-slate-600 hover:decoration-amber-400 transition-colors"
+                >
+                  {CONTACT_CONFIG.corporateAddress}
+                </a>
               </div>
               <div className="pt-1">
                 <a href="tel:+919845302888" className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-bold transition-colors">
@@ -118,8 +129,8 @@ export default function Footer() {
           <div>
             © {new Date().getFullYear()} <strong className="text-white">Pristine Decore</strong> ({CONTACT_CONFIG.domain}). 18+ Years Registered • GSTIN: <span className="font-mono text-slate-300">{CONTACT_CONFIG.gstin}</span>
           </div>
-          <div className="flex items-center gap-3 text-slate-400">
-            <span>Bengaluru, Karnataka 560032</span>
+          <div className="flex flex-wrap items-center gap-3 text-slate-400">
+            <span>Bengaluru (560032 &amp; 560045)</span>
             <span>•</span>
             <span>10-Yr Structural Warranty</span>
             <span>•</span>

@@ -177,9 +177,23 @@ export default function ContactPage() {
               <div className="border-t border-slate-100 pt-6 space-y-3.5 text-xs text-slate-600">
                 <div className="flex items-start gap-2.5">
                   <MapPin className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-bold text-slate-900 block">Registered Studio Address:</span>
-                    <span className="text-slate-600 leading-relaxed block">{CONTACT_CONFIG.studioAddress}</span>
+                  <div className="space-y-2">
+                    <div>
+                      <span className="font-bold text-slate-900 block">Registered Studio Address (HBR Layout):</span>
+                      <span className="text-slate-600 leading-relaxed block">{CONTACT_CONFIG.studioAddress}</span>
+                    </div>
+                    <div>
+                      <span className="font-bold text-slate-900 block">Corporate Studio Lounge (WeWork Manyata Redwood):</span>
+                      <span className="text-slate-600 leading-relaxed block">{CONTACT_CONFIG.corporateAddress}</span>
+                      <a
+                        href={CONTACT_CONFIG.corporateMapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-[11px] font-bold text-amber-700 hover:underline mt-0.5"
+                      >
+                        Open Location Listing →
+                      </a>
+                    </div>
                   </div>
                 </div>
 

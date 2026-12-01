@@ -126,10 +126,24 @@ export default function ContactSection() {
                   <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0 shadow-soft-sm">
                     <MapPin className="w-5 h-5" />
                   </div>
-                  <div>
-                    <div className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Registered Studio Address</div>
-                    <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">{CONTACT_CONFIG.studioAddress}</div>
-                    <div className="text-[11px] text-amber-800 font-medium mt-1">
+                  <div className="space-y-2.5">
+                    <div>
+                      <div className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Registered Studio Headquarters</div>
+                      <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">{CONTACT_CONFIG.studioAddress}</div>
+                    </div>
+                    <div className="pt-2 border-t border-slate-100">
+                      <div className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Corporate Studio Lounge (Manyata Tech Park)</div>
+                      <div className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">{CONTACT_CONFIG.corporateAddress}</div>
+                      <a
+                        href={CONTACT_CONFIG.corporateMapUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-block text-[11px] font-bold text-amber-700 hover:underline mt-0.5"
+                      >
+                        View WeWork Manyata Redwood on Google →
+                      </a>
+                    </div>
+                    <div className="text-[11px] text-amber-800 font-medium pt-0.5">
                       18+ Years Registered • GSTIN: <span className="font-mono font-bold">{CONTACT_CONFIG.gstin}</span>
                     </div>
                   </div>

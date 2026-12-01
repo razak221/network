@@ -32,6 +32,7 @@ const LOCALITIES = [
   'Koramangala / HSR Layout, Bengaluru',
   'Whitefield / Sarjapur Road, Bengaluru',
   'HBR Layout / RT Nagar / Hebbal, Bengaluru',
+  'Manyata Tech Park / Thanisandra, Bengaluru',
   'Jayanagar / JP Nagar, Bengaluru',
   'Other Bengaluru Prime Sector',
   'Pan-India Prime Metro (Mumbai / Delhi / Hyderabad / Goa)'

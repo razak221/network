@@ -163,7 +163,7 @@ export default function LandingPage() {
             Ready to Transform Your Space with Guaranteed BOQ Precision?
           </h2>
           <p className="text-slate-300 text-sm max-w-2xl mx-auto">
-            Speak directly with our Bengaluru headquarters team ({CONTACT_CONFIG.shortAddress}) for site measurements, physical sample boxes, or custom turnkey proposals.
+            Speak directly with our Bengaluru studios ({CONTACT_CONFIG.shortAddress} &amp; WeWork Manyata Redwood, Tech Park 560045) for site measurements, physical sample boxes, or custom turnkey proposals.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
             <a

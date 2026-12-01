@@ -571,6 +571,9 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
               GSTIN: <strong>{CONTACT_CONFIG.gstin}</strong> • Registered Office: {CONTACT_CONFIG.studioAddress}
             </p>
             <p className="text-[10px] text-slate-600">
+              Corporate Studio Lounge: {CONTACT_CONFIG.corporateAddress}
+            </p>
+            <p className="text-[10px] text-slate-600">
               Hotline: +91 98453 02888 • Email: decorepristine@gmail.com • Web: pristinedecore.com
             </p>
           </div>

@@ -70,9 +70,25 @@ export const CONTACT_CONFIG = {
   experienceYears: "18+ Years",
   establishedYear: "2008",
 
-  // Official Registered Studio Address
+  // Official Studio & Corporate Addresses
   studioAddress: "No. 9SP 25, 2nd Stage, HBR Layout, Kadugondanahalli, C.I. Ramaiah Layout, RT Nagar Post, Bengaluru, Karnataka 560032",
   shortAddress: "No. 9SP 25, 2nd Stage, HBR Layout, Bengaluru 560032",
+  corporateAddress: "WeWork Manyata Redwood, 9th Floor, Block D3, Manyata Tech Park Rd, Thanisandra, Bengaluru, Karnataka 560045",
+  corporateShortAddress: "WeWork Manyata Redwood, 9th Floor, Block D3, Manyata Tech Park, Bengaluru 560045",
+  corporateMapUrl: "https://www.google.com/search?kgmid=%2Fg%2F11l73fvc88",
+  offices: [
+    {
+      label: "Registered Studio Headquarters",
+      address: "No. 9SP 25, 2nd Stage, HBR Layout, Kadugondanahalli, C.I. Ramaiah Layout, RT Nagar Post, Bengaluru, Karnataka 560032",
+      pincode: "560032"
+    },
+    {
+      label: "Corporate Studio Lounge (WeWork Manyata Redwood)",
+      address: "WeWork Manyata Redwood, 9th Floor, Block D3, Manyata Tech Park Rd, Thanisandra, Bengaluru, Karnataka 560045",
+      pincode: "560045",
+      mapUrl: "https://www.google.com/search?kgmid=%2Fg%2F11l73fvc88"
+    }
+  ],
   city: "Bengaluru",
   state: "Karnataka",
   pincode: "560032",

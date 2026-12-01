@@ -63,8 +63,16 @@ export default function AboutPage() {
               <h3 className="font-heading font-bold text-xl sm:text-2xl text-slate-900 mt-1">
                 Govt. Registered Luxury Interior &amp; Architecture Atelier
               </h3>
-              <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                GSTIN: <span className="font-mono font-bold text-slate-900">{CONTACT_CONFIG.gstin}</span> • Registered Office: {CONTACT_CONFIG.studioAddress}
+              <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                GSTIN: <span className="font-mono font-bold text-slate-900">{CONTACT_CONFIG.gstin}</span> • Registered Office: {CONTACT_CONFIG.studioAddress} • Corporate Lounge:{' '}
+                <a
+                  href={CONTACT_CONFIG.corporateMapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-amber-800 hover:underline"
+                >
+                  {CONTACT_CONFIG.corporateShortAddress}
+                </a>
               </p>
             </div>
           </div>
