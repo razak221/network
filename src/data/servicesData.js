@@ -297,7 +297,7 @@ export const constructionFaqs = [
   },
   {
     q: "How does Pristine Decore calculate construction and interior costs?",
-    a: "We operate on a transparent, itemized Bill of Quantities (BOQ) model. For civil construction, costs are calculated per square foot based on structural engineering specs (e.g. RCC grade, steel brand, foundation depth). For interiors, we provide transparent line-item pricing for joinery, stone, electrical, and plumbing with zero hidden contractor markups."
+    a: "We operate on a transparent, itemized Bill of Quantities (BOQ) model starting cleanly at ₹1,000 per sq. ft. Civil construction is calculated per square foot based on structural specs (RCC grade, steel brand, foundation depth), and interior joinery/stonework is priced line-by-line with zero hidden contractor markups."
   },
   {
     q: "Do you provide 3D photorealistic architectural renders before work begins?",

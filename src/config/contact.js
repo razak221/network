@@ -72,6 +72,10 @@ export const CONTACT_CONFIG = {
   experienceYears: "18+ Years",
   establishedYear: "2008",
 
+  // Standard Pricing Baseline
+  baseRatePerSqFt: 1000,
+  startingPriceDisplay: "₹1,000 / Sq. Ft",
+
   // Official Studio & Corporate Addresses
   studioAddress: "No. 9SP 25, 2nd Stage, HBR Layout, Kadugondanahalli, C.I. Ramaiah Layout, RT Nagar Post, Bengaluru, Karnataka 560032",
   shortAddress: "No. 9SP 25, 2nd Stage, HBR Layout, Bengaluru 560032",

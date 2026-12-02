@@ -142,13 +142,13 @@ function simulateConstructionCost(sqFt, ratePerSqFt, projectType) {
   return { totalCost, civilShare, interiorShare, mepShare, isValid: sqFt > 0 && ratePerSqFt > 0 };
 }
 
-const testCalc1 = simulateConstructionCost(3500, 3400, 'villa');
-assert(testCalc1.totalCost === 11900000, 61, 'Calculation correctly computes total project investment (1.19 Cr)');
-assert(testCalc1.civilShare === 5355000, 62, 'Calculation computes civil share allocation (45%)');
-assert(testCalc1.interiorShare === 4165000, 63, 'Calculation computes interior share allocation (35%)');
-assert(testCalc1.mepShare === 2380000, 64, 'Calculation computes MEP share allocation (20%)');
+const testCalc1 = simulateConstructionCost(3500, 1000, 'villa');
+assert(testCalc1.totalCost === 3500000, 61, 'Calculation correctly computes total project investment (35.00 Lakh @ ₹1,000/sq.ft)');
+assert(testCalc1.civilShare === 1575000, 62, 'Calculation computes civil share allocation (45%)');
+assert(testCalc1.interiorShare === 1225000, 63, 'Calculation computes interior share allocation (35%)');
+assert(testCalc1.mepShare === 700000, 64, 'Calculation computes MEP share allocation (20%)');
 
-const zeroCalc = simulateConstructionCost(0, 3400, 'villa');
+const zeroCalc = simulateConstructionCost(0, 1000, 'villa');
 assert(zeroCalc.totalCost === 0, 65, 'Zero area state handled safely without NaN');
 assert(zeroCalc.isValid === false, 66, 'Zero area flagged correctly');
 
@@ -167,33 +167,33 @@ function formatProposalMessage(clientName, typology, sqFt, totalCost, note) {
   return msg;
 }
 
-const formattedMsg = formatProposalMessage("Vikram Mehta", "Luxury Villa", 4000, 13600000, "Need Italian marble throughout");
+const formattedMsg = formatProposalMessage("Vikram Mehta", "Luxury Villa", 4000, 4000000, "Need Italian marble throughout");
 assert(formattedMsg.includes('pristinedecore.com'), 70, 'WhatsApp message format contains official domain');
 assert(formattedMsg.includes('Luxury Villa'), 71, 'WhatsApp message format includes typology');
 assert(formattedMsg.includes('4000 sq.ft'), 72, 'WhatsApp message format includes area');
-assert(formattedMsg.includes('136.00 Lakhs'), 73, 'WhatsApp message format computes cost in Lakhs');
+assert(formattedMsg.includes('40.00 Lakhs'), 73, 'WhatsApp message format computes cost in Lakhs');
 assert(formattedMsg.includes('Need Italian marble throughout'), 74, 'WhatsApp message format includes custom notes');
 assert(!formattedMsg.includes('undefined'), 75, 'WhatsApp message contains zero undefined placeholders');
 
 // --- SUITE 7: Estimator Calculation Formula QA (Tests 76-85) ---
 function simulateEstimatorRates(tier, type) {
-  let base = 2200;
-  if (tier === 'luxury') base = 3400;
-  if (tier === 'royal') base = 5200;
-  if (type === 'commercial') base = Math.round(base * 0.9);
-  if (type === 'interior_only') base = Math.round(base * 0.7);
+  let base = 1000;
+  if (tier === 'luxury') base = 1450;
+  if (tier === 'royal') base = 2100;
+  if (type === 'institutional') base = Math.round(base * 1.05);
+  if (type === 'villa') base = Math.round(base * 1.35);
   return base;
 }
 
-assert(simulateEstimatorRates('premium', 'villa') === 2200, 76, 'Premium tier baseline is ₹2,200/sq.ft');
-assert(simulateEstimatorRates('luxury', 'villa') === 3400, 77, 'Luxury tier baseline is ₹3,400/sq.ft');
-assert(simulateEstimatorRates('royal', 'villa') === 5200, 78, 'Royal atelier baseline is ₹5,200/sq.ft');
-assert(simulateEstimatorRates('luxury', 'commercial') === 3060, 79, 'Commercial luxury rate is ₹3,060/sq.ft');
-assert(simulateEstimatorRates('luxury', 'interior_only') === 2380, 80, 'Interior-only luxury rate is ₹2,380/sq.ft');
-assert(simulateEstimatorRates('royal', 'interior_only') === 3640, 81, 'Royal interior-only rate is ₹3,640/sq.ft');
+assert(simulateEstimatorRates('premium', 'interior_only') === 1000, 76, 'Standard interior baseline is ₹1,000/sq.ft');
+assert(simulateEstimatorRates('luxury', 'interior_only') === 1450, 77, 'Luxury interior baseline is ₹1,450/sq.ft');
+assert(simulateEstimatorRates('royal', 'interior_only') === 2100, 78, 'Royal atelier interior baseline is ₹2,100/sq.ft');
+assert(simulateEstimatorRates('premium', 'villa') === 1350, 79, 'Turnkey villa standard rate is ₹1,350/sq.ft');
+assert(simulateEstimatorRates('premium', 'institutional') === 1050, 80, 'Institutional standard rate is ₹1,050/sq.ft');
+assert(simulateEstimatorRates('luxury', 'villa') === 1958, 81, 'Turnkey villa luxury rate is ₹1,958/sq.ft');
 assert(simulateEstimatorRates('royal', 'villa') > simulateEstimatorRates('luxury', 'villa'), 82, 'Royal tier rates higher than luxury tier');
-assert(simulateEstimatorRates('luxury', 'villa') > simulateEstimatorRates('premium', 'villa'), 83, 'Luxury tier rates higher than premium tier');
-assert(simulateEstimatorRates('luxury', 'villa') > simulateEstimatorRates('luxury', 'commercial'), 84, 'Residential luxury rates higher than commercial');
+assert(simulateEstimatorRates('luxury', 'villa') > simulateEstimatorRates('premium', 'villa'), 83, 'Luxury tier rates higher than standard tier');
+assert(simulateEstimatorRates('luxury', 'villa') > simulateEstimatorRates('luxury', 'commercial'), 84, 'Full civil+interior villa rates higher than commercial');
 assert(simulateEstimatorRates('luxury', 'villa') > simulateEstimatorRates('luxury', 'interior_only'), 85, 'Full turnkey civil rates higher than interior-only');
 
 // --- SUITE 8: HTML, SEO & Schema Metadata QA (Tests 86-93) ---

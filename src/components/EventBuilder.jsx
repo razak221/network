@@ -14,32 +14,32 @@ import Toast from './Toast';
 import StageVisualizer from './StageVisualizer';
 
 const PROJECT_TYPES = [
-  { id: 'apartment', label: 'Luxury Residence & Penthouse Interiors', desc: 'Bespoke living suites, Italian marble, modular kitchens & master joinery', rate: 2100 },
-  { id: 'institutional', label: 'School, College & University Interiors', desc: 'Smart classrooms, acoustic auditoriums, research labs & campus blocks', rate: 2300 },
-  { id: 'commercial', label: 'Corporate Office Fitout', desc: 'Turnkey workplace, acoustic partitions & executive meeting suites', rate: 1950 },
-  { id: 'retail', label: 'Luxury Retail Showroom', desc: 'High-impact retail merchandising, custom brass displays & vitrines', rate: 2400 },
-  { id: 'villa', label: 'Turnkey Villa (Civil + Interior)', desc: 'Turnkey ground-up civil construction & luxury architecture', rate: 2800 },
-  { id: 'renovation', label: 'Interior Remodeling & Renovation', desc: 'Interior reconfiguration, layout overhaul & luxury modernization', rate: 1800 }
+  { id: 'apartment', label: 'Luxury Residence & Penthouse Interiors', desc: 'Bespoke living suites, Italian marble, modular kitchens & master joinery', rate: 1000 },
+  { id: 'institutional', label: 'School, College & University Interiors', desc: 'Smart classrooms, acoustic auditoriums, research labs & campus blocks', rate: 1000 },
+  { id: 'commercial', label: 'Corporate Office Fitout', desc: 'Turnkey workplace, acoustic partitions & executive meeting suites', rate: 1000 },
+  { id: 'retail', label: 'Luxury Retail Showroom', desc: 'High-impact retail merchandising, custom brass displays & vitrines', rate: 1150 },
+  { id: 'villa', label: 'Turnkey Villa (Civil + Interior)', desc: 'Turnkey ground-up civil construction & luxury architecture', rate: 1350 },
+  { id: 'renovation', label: 'Interior Remodeling & Renovation', desc: 'Interior reconfiguration, layout overhaul & luxury modernization', rate: 1000 }
 ];
 
 const FINISH_TIERS = [
   { 
     id: 'premium', 
-    name: 'Premium Standard', 
+    name: 'Turnkey Standard (From ₹1,000/Sq.Ft)', 
     multiplier: 1.0, 
-    specs: 'Imported vitrified tiles, anti-scratch acrylic kitchen, Gyproc ceilings, premium emulsion' 
+    specs: 'Vitrified slabs, anti-scratch acrylic modular kitchen, Gyproc ceilings & matte emulsion' 
   },
   { 
     id: 'luxury', 
-    name: 'Luxury Signature', 
-    multiplier: 1.35, 
-    specs: 'Italian Statuario living, PU lacquered shutters, architectural magnetic tracks, smoked veneer' 
+    name: 'Luxury Signature (From ₹1,450/Sq.Ft)', 
+    multiplier: 1.45, 
+    specs: 'Italian marble living, PU lacquered shutters, architectural magnetic tracks & veneer' 
   },
   { 
     id: 'ultra', 
-    name: 'Royal Ultra-Luxury', 
-    multiplier: 1.75, 
-    specs: 'Bookmatched marble throughout, custom solid walnut millwork, brushed brass trims, smart automation' 
+    name: 'Royal Atelier (From ₹2,100/Sq.Ft)', 
+    multiplier: 2.1, 
+    specs: 'Bookmatched Statuario throughout, solid walnut millwork, brass inlays & smart automation' 
   }
 ];
 
@@ -57,7 +57,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
     Number.isFinite(paramArea) && paramArea >= 500 && paramArea <= 50000 ? paramArea : 2500
   );
   const [finishTier, setFinishTier] = useState(
-    FINISH_TIERS.some((t) => t.id === paramTier) ? paramTier : 'luxury'
+    FINISH_TIERS.some((t) => t.id === paramTier) ? paramTier : 'premium'
   );
   const [timelineMonths, setTimelineMonths] = useState(10);
   const [projectLocation, setProjectLocation] = useState('');
@@ -104,9 +104,9 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
     setAreaSqFt(prev => Math.min(50000, Math.max(500, prev + delta)));
   };
 
-  // Cost Calculation Engine
-  const baseRate = PROJECT_TYPES.find(p => p.id === projectType)?.rate || 2500;
-  const tierMultiplier = FINISH_TIERS.find(t => t.id === finishTier)?.multiplier || 1.35;
+  // Cost Calculation Engine (Normalized so default turnkey scope hits ₹1,000/sq.ft baseline)
+  const baseRate = PROJECT_TYPES.find(p => p.id === projectType)?.rate || 1000;
+  const tierMultiplier = FINISH_TIERS.find(t => t.id === finishTier)?.multiplier || 1.0;
   
   // Scope additions
   let scopeMultiplier = 0.65; // Base minimum
@@ -117,7 +117,8 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
   if (scope.smartAutomation) scopeMultiplier += 0.12;
   if (scope.mepHvac) scopeMultiplier += 0.18;
 
-  const totalEstimate = Math.round(areaSqFt * baseRate * tierMultiplier * (scopeMultiplier / 1.35));
+  const totalEstimate = Math.round(areaSqFt * baseRate * tierMultiplier * (scopeMultiplier / 1.78));
+  const effectiveRateSqFt = areaSqFt > 0 ? Math.round(totalEstimate / areaSqFt) : 1000;
   const civilCost = Math.round(totalEstimate * 0.42);
   const interiorCost = Math.round(totalEstimate * 0.33);
   const mepCost = Math.round(totalEstimate * 0.15);
@@ -444,6 +445,9 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
                   <span className="text-xs text-slate-500">Estimated Range:</span>
                   <div className="font-heading text-2xl sm:text-3xl font-extrabold text-amber-700">
                     {formatCost(totalEstimate)}
+                  </div>
+                  <div className="text-[11px] font-bold text-slate-600 mt-0.5">
+                    ₹{effectiveRateSqFt.toLocaleString()} / Sq. Ft
                   </div>
                 </div>
               </div>

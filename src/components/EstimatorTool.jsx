@@ -13,18 +13,17 @@ import { Link } from 'react-router-dom';
 
 export default function EstimatorTool() {
   const [projectType, setProjectType] = useState('interior_only');
-  const [finishTier, setFinishTier] = useState('luxury');
+  const [finishTier, setFinishTier] = useState('premium');
   const [sqFt, setSqFt] = useState(2500);
 
-  // Rate per sq.ft calculation
+  // Rate per sq.ft calculation (Anchored at ₹1,000/sq.ft baseline)
   const getRatePerSqFt = () => {
-    let base = 2200; // Premium
-    if (finishTier === 'luxury') base = 3400;
-    if (finishTier === 'royal') base = 5200;
+    let base = 1000; // Standard Turnkey
+    if (finishTier === 'luxury') base = 1450;
+    if (finishTier === 'royal') base = 2100;
 
-    if (projectType === 'commercial') base = Math.round(base * 0.9);
-    if (projectType === 'institutional') base = Math.round(base * 0.85);
-    if (projectType === 'interior_only') base = Math.round(base * 0.7);
+    if (projectType === 'institutional') base = Math.round(base * 1.05);
+    if (projectType === 'villa') base = Math.round(base * 1.35);
 
     return base;
   };
@@ -44,7 +43,7 @@ export default function EstimatorTool() {
         <div className="text-center max-w-3xl mx-auto mb-14 space-y-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold shadow-soft-sm">
             <Calculator className="w-3.5 h-3.5 text-amber-600" />
-            <span>Quick Architectural Estimator</span>
+            <span>Quick Architectural Estimator • Starting ₹1,000 / Sq. Ft</span>
           </div>
           <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-slate-900">
             Instant Construction & <span className="text-gradient-gold">Interior Budget Calculator</span>
@@ -92,9 +91,9 @@ export default function EstimatorTool() {
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { id: 'premium', label: 'Premium', rate: '₹2.2k/sqft' },
-                  { id: 'luxury', label: 'Luxury', rate: '₹3.4k/sqft' },
-                  { id: 'royal', label: 'Royal Atelier', rate: '₹5.2k/sqft' },
+                  { id: 'premium', label: 'Standard', rate: '₹1,000/sqft' },
+                  { id: 'luxury', label: 'Luxury', rate: '₹1,450/sqft' },
+                  { id: 'royal', label: 'Royal Atelier', rate: '₹2,100/sqft' },
                 ].map(opt => (
                   <button
                     key={opt.id}
