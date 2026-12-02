@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { MapPin, ArrowRight, ChevronLeft, ChevronRight, X, Calculator } from 'lucide-react';
 import SafeImage from './SafeImage';
 import { CONTACT_CONFIG } from '../config/contact';
+import { clampAreaSqFt } from '../utils/areaScale';
 
 /** Maps a portfolio item into clean /quote deep-link query params. */
 export function buildQuoteLinkFromItem(item) {
@@ -18,8 +19,8 @@ export function buildQuoteLinkFromItem(item) {
     bathrooms: 'apartment',
   };
   const type = catMap[item.category] || 'apartment';
-  const areaMatch = (item.stats || '').replace(/,/g, '').match(/(\d{3,6})\s*sq/i);
-  const parsedArea = areaMatch ? Math.min(25000, Math.max(500, Number(areaMatch[1]))) : 3000;
+  const areaMatch = (item.stats || '').replace(/,/g, '').match(/(\d{2,7})\s*sq/i);
+  const parsedArea = areaMatch ? clampAreaSqFt(Number(areaMatch[1])) : 3000;
   const params = new URLSearchParams({
     type,
     area: String(parsedArea),

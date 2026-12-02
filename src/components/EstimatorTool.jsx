@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import { 
   Calculator, 
-  HardHat, 
-  Palette, 
-  Building2, 
   ArrowRight,
-  TrendingUp,
-  ShieldCheck,
-  Compass
+  ShieldCheck
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import {
+  MIN_AREA_SQFT,
+  MAX_AREA_SQFT,
+  clampAreaSqFt,
+  areaToSliderPos,
+  sliderPosToArea,
+  formatCurrencyINR,
+  formatHandoverTimeline,
+} from '../utils/areaScale';
 
 export default function EstimatorTool() {
   const [projectType, setProjectType] = useState('interior_only');
@@ -28,12 +32,13 @@ export default function EstimatorTool() {
     return base;
   };
 
+  const safeSqFt = clampAreaSqFt(sqFt);
   const rate = getRatePerSqFt();
-  const totalEstimatedCost = rate * sqFt;
+  const totalEstimatedCost = rate * safeSqFt;
   const civilShare = Math.round(totalEstimatedCost * (projectType === 'interior_only' ? 0.15 : projectType === 'institutional' ? 0.50 : 0.45));
   const interiorShare = Math.round(totalEstimatedCost * (projectType === 'interior_only' ? 0.65 : projectType === 'institutional' ? 0.30 : 0.35));
   const mepShare = totalEstimatedCost - civilShare - interiorShare;
-  const estimatedMonths = Math.max(3, Math.round(sqFt / 450));
+  const handoverLabel = formatHandoverTimeline(safeSqFt);
 
   return (
     <section className="py-20 md:py-24 bg-[#FBFBFA] border-t border-slate-200/80 relative">
@@ -113,23 +118,51 @@ export default function EstimatorTool() {
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-700 mb-2">
-                <span>3. Built-Up Area:</span>
-                <span className="text-slate-900 font-extrabold text-sm">{sqFt.toLocaleString()} sq. ft</span>
+              <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-700 mb-2 gap-2">
+                <span>3. Built-Up Area (50 – 10,00,000 Sq. Ft):</span>
+                <div className="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min={MIN_AREA_SQFT}
+                    max={MAX_AREA_SQFT}
+                    value={sqFt}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (raw === '') setSqFt('');
+                      else setSqFt(Math.min(MAX_AREA_SQFT, Math.max(0, Number(raw))));
+                    }}
+                    onBlur={() => setSqFt(clampAreaSqFt(sqFt))}
+                    className="w-28 px-2.5 py-1 rounded-xl border border-slate-300 bg-slate-50 text-slate-900 font-extrabold text-xs text-right focus:outline-none focus:border-amber-500"
+                    aria-label="Enter built-up area in sq.ft"
+                  />
+                  <span className="text-[11px] font-semibold text-slate-500 normal-case">sq. ft</span>
+                </div>
               </div>
               <input
                 type="range"
-                min="1000"
-                max="12000"
-                step="250"
-                value={sqFt}
-                onChange={(e) => setSqFt(Number(e.target.value))}
+                min="0"
+                max="1000"
+                step="1"
+                value={areaToSliderPos(safeSqFt)}
+                onChange={(e) => setSqFt(sliderPosToArea(e.target.value))}
                 className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
+                aria-label="Built-up area logarithmic slider"
               />
-              <div className="flex justify-between text-[11px] text-slate-400 mt-1">
-                <span>1,000 sq ft</span>
-                <span>6,000 sq ft</span>
-                <span>12,000 sq ft</span>
+              <div className="flex flex-wrap gap-1.5 mt-2">
+                {[50, 500, 2500, 25000, 250000, 1000000].map((val) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setSqFt(val)}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold border transition-all ${
+                      safeSqFt === val
+                        ? 'bg-slate-900 text-white border-slate-900'
+                        : 'bg-white text-slate-600 border-slate-200 hover:border-amber-300'
+                    }`}
+                  >
+                    {val.toLocaleString('en-IN')}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -147,30 +180,30 @@ export default function EstimatorTool() {
                   Estimated Investment
                 </span>
                 <span className="text-xs text-emerald-800 font-bold bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                  ~{estimatedMonths} Months Handover
+                  {handoverLabel}
                 </span>
               </div>
 
               <div>
-                <div className="text-xs text-slate-500 font-medium">Preliminary Turnkey Estimate</div>
+                <div className="text-xs text-slate-500 font-medium">Preliminary Turnkey Estimate ({safeSqFt.toLocaleString()} Sq. Ft)</div>
                 <div className="font-heading font-extrabold text-3xl sm:text-4xl text-slate-900 mt-1">
-                  ₹{(totalEstimatedCost / 100000).toFixed(2)} Lakhs
+                  {formatCurrencyINR(totalEstimatedCost)}
                 </div>
                 <div className="text-xs text-slate-500 mt-0.5">Approx. ₹{rate.toLocaleString()} per sq. ft built-up</div>
               </div>
 
               <div className="grid grid-cols-3 gap-2.5 pt-2">
                 <div className="p-3 rounded-2xl bg-white border border-slate-200 text-center shadow-soft-sm">
-                  <div className="font-heading font-bold text-sm text-amber-700">₹{(civilShare / 100000).toFixed(1)}L</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">Civil & RCC</div>
+                  <div className="font-heading font-bold text-sm text-amber-700">{formatCurrencyINR(civilShare)}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">Civil &amp; RCC</div>
                 </div>
                 <div className="p-3 rounded-2xl bg-white border border-slate-200 text-center shadow-soft-sm">
-                  <div className="font-heading font-bold text-sm text-teal-700">₹{(interiorShare / 100000).toFixed(1)}L</div>
+                  <div className="font-heading font-bold text-sm text-teal-700">{formatCurrencyINR(interiorShare)}</div>
                   <div className="text-[11px] text-slate-500 mt-0.5">Interiors</div>
                 </div>
                 <div className="p-3 rounded-2xl bg-white border border-slate-200 text-center shadow-soft-sm">
-                  <div className="font-heading font-bold text-sm text-slate-900">₹{(mepShare / 100000).toFixed(1)}L</div>
-                  <div className="text-[11px] text-slate-500 mt-0.5">MEP & Auto</div>
+                  <div className="font-heading font-bold text-sm text-slate-900">{formatCurrencyINR(mepShare)}</div>
+                  <div className="text-[11px] text-slate-500 mt-0.5">MEP &amp; Auto</div>
                 </div>
               </div>
 
@@ -187,7 +220,7 @@ export default function EstimatorTool() {
                 to={`/quote?${new URLSearchParams({
                   type: projectType === 'interior_only' ? 'apartment' : projectType,
                   tier: finishTier === 'royal' ? 'ultra' : finishTier,
-                  area: String(sqFt),
+                  area: String(safeSqFt),
                 }).toString()}`}
                 className="w-full py-4 rounded-2xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white flex items-center justify-center gap-2 transition-all shadow-soft-gold"
               >

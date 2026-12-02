@@ -12,6 +12,14 @@ import { CONTACT_CONFIG } from '../config/contact';
 import { apiService } from '../services/api';
 import Toast from './Toast';
 import StageVisualizer from './StageVisualizer';
+import {
+  MIN_AREA_SQFT,
+  MAX_AREA_SQFT,
+  clampAreaSqFt,
+  areaToSliderPos,
+  sliderPosToArea,
+  formatCurrencyINR,
+} from '../utils/areaScale';
 
 const PROJECT_TYPES = [
   { id: 'apartment', label: 'Luxury Residence & Penthouse Interiors', desc: 'Bespoke living suites, Italian marble, modular kitchens & master joinery', rate: 1000 },
@@ -54,7 +62,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
     PROJECT_TYPES.some((p) => p.id === paramType) ? paramType : 'apartment'
   );
   const [areaSqFt, setAreaSqFt] = useState(
-    Number.isFinite(paramArea) && paramArea >= 500 && paramArea <= 50000 ? paramArea : 2500
+    Number.isFinite(paramArea) && paramArea >= MIN_AREA_SQFT && paramArea <= MAX_AREA_SQFT ? paramArea : 2500
   );
   const [finishTier, setFinishTier] = useState(
     FINISH_TIERS.some((t) => t.id === paramTier) ? paramTier : 'premium'
@@ -84,7 +92,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
   useEffect(() => {
     if (paramType && PROJECT_TYPES.some((p) => p.id === paramType)) setProjectType(paramType);
     if (paramTier && FINISH_TIERS.some((t) => t.id === paramTier)) setFinishTier(paramTier);
-    if (Number.isFinite(paramArea) && paramArea >= 500 && paramArea <= 50000) setAreaSqFt(paramArea);
+    if (Number.isFinite(paramArea) && paramArea >= MIN_AREA_SQFT && paramArea <= MAX_AREA_SQFT) setAreaSqFt(paramArea);
     if (paramRef) {
       setClientInfo((prev) =>
         prev.notes ? prev : { ...prev, notes: `Reference showcase style: ${paramRef}` }
@@ -100,8 +108,11 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
     setScope(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const updateArea = (delta) => {
-    setAreaSqFt(prev => Math.min(50000, Math.max(500, prev + delta)));
+  const safeArea = clampAreaSqFt(areaSqFt);
+  const adaptiveStep = safeArea >= 100000 ? 10000 : safeArea >= 10000 ? 1000 : safeArea >= 1000 ? 250 : 50;
+
+  const updateArea = (direction) => {
+    setAreaSqFt(clampAreaSqFt(safeArea + direction * adaptiveStep));
   };
 
   // Cost Calculation Engine (Normalized so default turnkey scope hits ₹1,000/sq.ft baseline)
@@ -117,20 +128,14 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
   if (scope.smartAutomation) scopeMultiplier += 0.12;
   if (scope.mepHvac) scopeMultiplier += 0.18;
 
-  const totalEstimate = Math.round(areaSqFt * baseRate * tierMultiplier * (scopeMultiplier / 1.78));
-  const effectiveRateSqFt = areaSqFt > 0 ? Math.round(totalEstimate / areaSqFt) : 1000;
+  const totalEstimate = Math.round(safeArea * baseRate * tierMultiplier * (scopeMultiplier / 1.78));
+  const effectiveRateSqFt = safeArea > 0 ? Math.round(totalEstimate / safeArea) : 1000;
   const civilCost = Math.round(totalEstimate * 0.42);
   const interiorCost = Math.round(totalEstimate * 0.33);
   const mepCost = Math.round(totalEstimate * 0.15);
   const finishesCost = Math.round(totalEstimate * 0.10);
 
-  // Formatted Indian Rupee / Currency
-  const formatCost = (val) => {
-    if (val >= 10000000) {
-      return `₹${(val / 10000000).toFixed(2)} Cr`;
-    }
-    return `₹${(val / 100000).toFixed(2)} Lakh`;
-  };
+  const formatCost = (val) => formatCurrencyINR(val);
 
   // Generate formatted WhatsApp message & persist inquiry
   const handleWhatsAppBooking = async () => {
@@ -146,7 +151,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
         email: clientInfo.email,
         eventType: selectedProject,
         venue: projectLocation || 'Bengaluru / Site TBD',
-        areaSqFt,
+        areaSqFt: safeArea,
         customRequest: clientInfo.notes,
         quotedAmount: formatCost(totalEstimate),
         source: 'quote_builder'
@@ -155,7 +160,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
 
     let msg = `*NEW ARCHITECTURAL INQUIRY - PRISTINE DECORE*\n\n`;
     msg += `🏛 *Project Type:* ${selectedProject}\n`;
-    msg += `📐 *Carpet Area:* ${areaSqFt.toLocaleString()} Sq. Ft\n`;
+    msg += `📐 *Carpet Area:* ${safeArea.toLocaleString()} Sq. Ft\n`;
     msg += `💎 *Finish Tier:* ${selectedTier}\n`;
     if (projectLocation) msg += `📍 *Site Location:* ${projectLocation}\n`;
     msg += `💰 *Indicative Budget Estimate:* ${formatCost(totalEstimate)} (Excl. Govt Taxes)\n\n`;
@@ -193,7 +198,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
       `PRISTINE DECORE — ARCHITECTURAL BOQ ESTIMATE (${proposalRef})`,
       `Typology: ${selectedProject}`,
       `Finish Tier: ${selectedTier}`,
-      `Area: ${areaSqFt.toLocaleString()} Sq. Ft`,
+      `Area: ${safeArea.toLocaleString()} Sq. Ft`,
       `Location: ${projectLocation || 'Bengaluru / Site TBD'}`,
       `Estimated Investment: ${formatCost(totalEstimate)} (Civil: ${formatCost(civilCost)} | Joinery: ${formatCost(interiorCost)} | MEP: ${formatCost(mepCost)} | Stone/Finishes: ${formatCost(finishesCost)})`,
       `Hotline: +91 98453 02888 | https://pristinedecore.com`
@@ -234,7 +239,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
             {/* Live Interactive 3D Space Visualizer & CAD Plan */}
             <StageVisualizer 
               projectType={projectType} 
-              areaSqFt={areaSqFt} 
+              areaSqFt={safeArea} 
               finishTier={finishTier}
               scope={scope} 
             />
@@ -242,7 +247,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
             {paramRef && (
               <div className="px-5 py-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold flex items-center justify-between gap-2 shadow-soft-sm">
                 <span>Estimating parameters pre-loaded from portfolio work: <strong className="font-bold">{paramRef}</strong></span>
-                <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-amber-200 shrink-0">{areaSqFt.toLocaleString()} Sq. Ft</span>
+                <span className="text-[10px] font-mono bg-white px-2 py-0.5 rounded border border-amber-200 shrink-0">{safeArea.toLocaleString()} Sq. Ft</span>
               </div>
             )}
 
@@ -294,61 +299,77 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
                 <span className="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center">2</span>
                 <div>
                   <h3 className="font-heading font-bold text-lg text-slate-900">Total Built-Up / Carpet Area</h3>
-                  <p className="text-xs text-slate-500">Configure total square footage</p>
+                  <p className="text-xs text-slate-500">From 50 Sq. Ft compact interiors up to 10,00,000 Sq. Ft institutional campuses</p>
                 </div>
               </div>
 
               <div className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between flex-wrap gap-4">
                 <div>
-                  <span className="text-xs text-amber-900 font-medium">Selected Area:</span>
-                  <div className="font-heading text-3xl font-extrabold text-slate-900">
-                    {areaSqFt.toLocaleString()} <span className="text-sm font-normal text-slate-500">Sq. Ft</span>
+                  <span className="text-xs text-amber-900 font-medium block mb-1">Exact Area (50 – 10,00,000 Sq. Ft):</span>
+                  <div className="flex items-baseline gap-2">
+                    <input
+                      type="number"
+                      min={MIN_AREA_SQFT}
+                      max={MAX_AREA_SQFT}
+                      value={areaSqFt}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '') setAreaSqFt('');
+                        else setAreaSqFt(Math.min(MAX_AREA_SQFT, Math.max(0, Number(raw))));
+                      }}
+                      onBlur={() => setAreaSqFt(clampAreaSqFt(areaSqFt))}
+                      className="w-36 sm:w-44 px-3 py-1.5 rounded-xl bg-white border border-amber-300 font-heading text-2xl sm:text-3xl font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-400"
+                      aria-label="Built-up or carpet area in sq.ft"
+                    />
+                    <span className="text-sm font-semibold text-slate-600">Sq. Ft</span>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => updateArea(-500)}
+                    onClick={() => updateArea(-1)}
                     className="w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-800 font-bold hover:bg-slate-100 transition-colors shadow-sm flex items-center justify-center"
+                    aria-label="Decrease area"
                   >
                     -
                   </button>
                   <button
                     type="button"
-                    onClick={() => updateArea(500)}
+                    onClick={() => updateArea(1)}
                     className="w-10 h-10 rounded-xl bg-amber-500 text-white font-bold hover:bg-amber-600 transition-colors shadow-soft-gold flex items-center justify-center"
+                    aria-label="Increase area"
                   >
                     +
                   </button>
                 </div>
               </div>
 
-              {/* Area Range Slider & Quick Selector Pills */}
+              {/* Area Range Slider & Full-Spectrum Preset Pills */}
               <div className="space-y-3 pt-1">
                 <input
                   type="range"
-                  min="500"
-                  max="25000"
-                  step="250"
-                  value={Math.min(25000, areaSqFt)}
-                  onChange={(e) => setAreaSqFt(Number(e.target.value))}
+                  min="0"
+                  max="1000"
+                  step="1"
+                  value={areaToSliderPos(safeArea)}
+                  onChange={(e) => setAreaSqFt(sliderPosToArea(e.target.value))}
                   className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-amber-600"
                   aria-label="Square footage area slider"
                 />
                 <div className="flex flex-wrap gap-2">
-                  {[1200, 2500, 4500, 7500, 12000, 25000].map((sqft) => (
+                  {[50, 500, 2500, 15000, 100000, 500000, 1000000].map((sqft) => (
                     <button
                       key={sqft}
                       type="button"
                       onClick={() => setAreaSqFt(sqft)}
-                      className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all ${
-                        areaSqFt === sqft
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+                        safeArea === sqft
                           ? 'bg-slate-900 text-white border-slate-900'
                           : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300'
                       }`}
                     >
-                      {sqft.toLocaleString()} Sq. Ft
+                      {sqft.toLocaleString('en-IN')} Sq. Ft
                     </button>
                   ))}
                 </div>
@@ -600,7 +621,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
           <div>
             <p className="font-bold text-slate-700 uppercase tracking-wider text-[10px]">Architectural Parameters:</p>
             <p className="text-slate-900 mt-1"><strong>Typology:</strong> {PROJECT_TYPES.find(p => p.id === projectType)?.label}</p>
-            <p className="text-slate-900"><strong>Built-Up Space:</strong> {areaSqFt.toLocaleString()} Sq. Ft</p>
+            <p className="text-slate-900"><strong>Built-Up Space:</strong> {safeArea.toLocaleString()} Sq. Ft</p>
             <p className="text-slate-900"><strong>Craftsmanship Tier:</strong> {FINISH_TIERS.find(t => t.id === finishTier)?.name}</p>
           </div>
         </div>

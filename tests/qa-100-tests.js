@@ -152,10 +152,10 @@ const zeroCalc = simulateConstructionCost(0, 1000, 'villa');
 assert(zeroCalc.totalCost === 0, 65, 'Zero area state handled safely without NaN');
 assert(zeroCalc.isValid === false, 66, 'Zero area flagged correctly');
 
-const clampArea = (val, delta) => Math.max(500, Math.min(25000, val + delta));
-assert(clampArea(500, -100) === 500, 67, 'Area cannot decrement below 500 sq ft');
+const clampArea = (val, delta) => Math.max(50, Math.min(1000000, val + delta));
+assert(clampArea(50, -10) === 50, 67, 'Area cannot decrement below 50 sq ft');
 assert(clampArea(3500, 500) === 4000, 68, 'Area increments accurately');
-assert(clampArea(25000, 1000) === 25000, 69, 'Area clamped at max 25,000 sq ft');
+assert(clampArea(1000000, 10000) === 1000000, 69, 'Area clamped at max 1,000,000 sq ft');
 
 function formatProposalMessage(clientName, typology, sqFt, totalCost, note) {
   let msg = `*NEW ARCHITECTURAL INQUIRY - PRISTINE DECORE (pristinedecore.com)*\n\n`;

@@ -18,6 +18,13 @@ import {
 import { CONTACT_CONFIG } from '../config/contact';
 import { apiService } from '../services/api';
 import Toast from './Toast';
+import {
+  MIN_AREA_SQFT,
+  MAX_AREA_SQFT,
+  clampAreaSqFt,
+  areaToSliderPos,
+  sliderPosToArea,
+} from '../utils/areaScale';
 
 const TYPOLOGIES = [
   { id: 'villa', label: 'Luxury Private Villa', icon: HardHat, desc: 'Turnkey Ground-Up Civil & Italian Interiors' },
@@ -79,6 +86,7 @@ export default function BookingDesk() {
     setBookingRef(refCode);
     setBookingConfirmed(true);
 
+    const safeBookingArea = clampAreaSqFt(areaSqFt);
     const typologyLabel = TYPOLOGIES.find(t => t.id === selectedTypology)?.label || selectedTypology;
     const slotLabel = TIME_SLOTS.find(s => s.id === selectedSlot)?.time || selectedSlot;
     const finalLocation = selectedLocality.includes('Other') && customLocality.trim() ? customLocality : selectedLocality;
@@ -91,7 +99,7 @@ export default function BookingDesk() {
       phone: clientPhone,
       eventType: typologyLabel,
       venue: finalLocation,
-      areaSqFt,
+      areaSqFt: safeBookingArea,
       eventDate: inspectionDate,
       customRequest: `${slotLabel} | Stage: ${siteStage}${clientNotes ? ` | ${clientNotes}` : ''}`,
       quotedAmount: 'VIP Site Audit',
@@ -103,7 +111,7 @@ export default function BookingDesk() {
       `• *Phone:* ${clientPhone}\n` +
       `• *Typology:* ${typologyLabel}\n` +
       `• *Location:* ${finalLocation}\n` +
-      `• *Built-Up Area:* ${areaSqFt.toLocaleString()} Sq. Ft\n` +
+      `• *Built-Up Area:* ${safeBookingArea.toLocaleString()} Sq. Ft\n` +
       `• *Site Stage:* ${siteStage.toUpperCase()}\n` +
       `• *Requested Date:* ${inspectionDate}\n` +
       `• *Preferred Time:* ${slotLabel}\n` +
@@ -172,7 +180,7 @@ export default function BookingDesk() {
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-bold">Area</span>
-                  <span className="font-bold text-slate-800">{areaSqFt.toLocaleString()} Sq. Ft</span>
+                  <span className="font-bold text-slate-800">{clampAreaSqFt(areaSqFt).toLocaleString()} Sq. Ft</span>
                 </div>
                 <div>
                   <span className="text-slate-400 block text-[10px] uppercase font-bold">Target Date</span>
@@ -358,40 +366,54 @@ export default function BookingDesk() {
                     )}
                   </div>
 
-                  {/* Area Slider */}
+                  {/* Area Slider (50 – 10,00,000 Sq. Ft) */}
                   <div className="space-y-3 pt-2">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2">
                       <label className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-                        Estimated Built-Up Area:
+                        Estimated Built-Up Area (50 – 10L Sq. Ft):
                       </label>
-                      <span className="font-mono text-base font-extrabold text-amber-700 bg-amber-50 px-3 py-1 rounded-xl border border-amber-200">
-                        {areaSqFt.toLocaleString()} Sq. Ft
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="number"
+                          min={MIN_AREA_SQFT}
+                          max={MAX_AREA_SQFT}
+                          value={areaSqFt}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw === '') setAreaSqFt('');
+                            else setAreaSqFt(Math.min(MAX_AREA_SQFT, Math.max(0, Number(raw))));
+                          }}
+                          onBlur={() => setAreaSqFt(clampAreaSqFt(areaSqFt))}
+                          className="w-28 px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50 font-mono text-sm font-extrabold text-amber-800 text-right focus:outline-none focus:ring-2 focus:ring-amber-400"
+                          aria-label="Estimated built-up area in sq.ft"
+                        />
+                        <span className="text-xs font-bold text-slate-600">Sq. Ft</span>
+                      </div>
                     </div>
 
                     <input
                       type="range"
-                      min="1200"
-                      max="25000"
-                      step="250"
-                      value={areaSqFt}
-                      onChange={(e) => setAreaSqFt(Number(e.target.value))}
+                      min="0"
+                      max="1000"
+                      step="1"
+                      value={areaToSliderPos(areaSqFt)}
+                      onChange={(e) => setAreaSqFt(sliderPosToArea(e.target.value))}
                       className="w-full accent-amber-600 cursor-pointer"
                     />
 
                     <div className="flex flex-wrap gap-2 pt-1">
-                      {[1500, 3500, 6500, 10000, 18000].map((sqft) => (
+                      {[50, 500, 3500, 25000, 250000, 1000000].map((sqft) => (
                         <button
                           key={sqft}
                           type="button"
                           onClick={() => setAreaSqFt(sqft)}
                           className={`px-3 py-1 rounded-full text-[11px] font-semibold border transition-all ${
-                            areaSqFt === sqft
+                            clampAreaSqFt(areaSqFt) === sqft
                               ? 'bg-slate-900 text-white border-slate-900'
                               : 'bg-white border-slate-200 text-slate-600 hover:border-amber-300'
                           }`}
                         >
-                          {sqft.toLocaleString()} Sq. Ft
+                          {sqft.toLocaleString('en-IN')} Sq. Ft
                         </button>
                       ))}
                     </div>
