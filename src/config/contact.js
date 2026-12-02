@@ -11,7 +11,9 @@ export const CONTACT_CONFIG = {
   
   // Official Studio Communications
   email: "decorepristine@gmail.com",
-  supportEmail: "decorepristine@gmail.com",
+  studioEmail: "pristinedecorestudio@gmail.com",
+  supportEmail: "pristinedecorestudio@gmail.com",
+  emails: ["decorepristine@gmail.com", "pristinedecorestudio@gmail.com"],
   
   // Official Phone & WhatsApp Hotline
   phone: "+91 98453 02888",

@@ -55,11 +55,21 @@ export default function Footer() {
                   {CONTACT_CONFIG.corporateAddress}
                 </a>
               </div>
-              <div className="pt-1">
+              <div className="pt-1 space-y-1">
                 <a href="tel:+919845302888" className="inline-flex items-center gap-1.5 text-amber-400 hover:text-amber-300 font-bold transition-colors">
                   <Phone className="w-3.5 h-3.5" />
                   <span>Direct Studio Desk: +91 98453 02888</span>
                 </a>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-300">
+                  <Mail className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <a href={`mailto:${CONTACT_CONFIG.email}`} className="hover:text-amber-300 transition-colors">
+                    {CONTACT_CONFIG.email}
+                  </a>
+                  <span className="text-slate-600">•</span>
+                  <a href={`mailto:${CONTACT_CONFIG.studioEmail}`} className="hover:text-amber-300 transition-colors">
+                    {CONTACT_CONFIG.studioEmail}
+                  </a>
+                </div>
               </div>
             </div>
           </div>

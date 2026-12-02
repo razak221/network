@@ -93,7 +93,12 @@ export default function ContactSection() {
                   </div>
                   <div>
                     <div className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Official Inquiries & BOQs</div>
-                    <div className="text-sm font-bold text-slate-900">{CONTACT_CONFIG.email}</div>
+                    <a href={`mailto:${CONTACT_CONFIG.email}`} className="text-sm font-bold text-slate-900 hover:text-amber-700 transition-colors block">
+                      {CONTACT_CONFIG.email}
+                    </a>
+                    <a href={`mailto:${CONTACT_CONFIG.studioEmail}`} className="text-sm font-bold text-slate-900 hover:text-amber-700 transition-colors block">
+                      {CONTACT_CONFIG.studioEmail}
+                    </a>
                     <div className="text-xs text-amber-700 font-bold mt-0.5">{CONTACT_CONFIG.domain}</div>
                   </div>
                 </div>

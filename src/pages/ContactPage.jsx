@@ -212,9 +212,17 @@ export default function ContactPage() {
                   <span>Direct Studio Hotline: <a href="tel:+919845302888" className="text-slate-900 font-bold hover:text-amber-700 transition-colors">{CONTACT_CONFIG.phoneDisplay}</a></span>
                 </div>
 
-                <div className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span>Official Inquiries: <strong className="text-slate-900">{CONTACT_CONFIG.email}</strong></span>
+                <div className="flex items-start gap-2.5">
+                  <Mail className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-900 block">Official Inquiries &amp; Studio Mail:</span>
+                    <a href={`mailto:${CONTACT_CONFIG.email}`} className="font-bold text-slate-900 hover:text-amber-700 transition-colors block">
+                      {CONTACT_CONFIG.email}
+                    </a>
+                    <a href={`mailto:${CONTACT_CONFIG.studioEmail}`} className="font-bold text-slate-900 hover:text-amber-700 transition-colors block">
+                      {CONTACT_CONFIG.studioEmail}
+                    </a>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-2.5">

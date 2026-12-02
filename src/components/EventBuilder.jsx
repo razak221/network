@@ -574,7 +574,7 @@ export default function EventBuilder({ isOpenModal = false, onClose, hideHeader 
               Corporate Studio Lounge: {CONTACT_CONFIG.corporateAddress}
             </p>
             <p className="text-[10px] text-slate-600">
-              Hotline: +91 98453 02888 • Email: decorepristine@gmail.com • Web: pristinedecore.com
+              Hotline: +91 98453 02888 • Email: {CONTACT_CONFIG.email} / {CONTACT_CONFIG.studioEmail} • Web: pristinedecore.com
             </p>
           </div>
           <div className="text-right">
