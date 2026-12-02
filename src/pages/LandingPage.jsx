@@ -21,6 +21,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
+import InstagramIcon from '../components/InstagramIcon';
 
 export default function LandingPage() {
   const scrollToSection = (id) => {
@@ -180,6 +181,15 @@ export default function LandingPage() {
               <Layers className="w-4 h-4 text-amber-400" />
               <span>Browse 130+ Indian Projects</span>
             </Link>
+            <a
+              href={CONTACT_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-6 py-3.5 rounded-2xl bg-pink-500/15 hover:bg-pink-500/25 border border-pink-400/30 text-pink-200 font-semibold text-sm inline-flex items-center gap-2 transition-all"
+            >
+              <InstagramIcon className="w-4 h-4 text-pink-400" />
+              <span>{CONTACT_CONFIG.instagramHandle}</span>
+            </a>
           </div>
         </div>
       </section>

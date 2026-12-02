@@ -60,6 +60,7 @@ npm run build
 - **Corporate Studio Lounge:** WeWork Manyata Redwood, 9th Floor, Block D3, Manyata Tech Park Rd, Thanisandra, Bengaluru, Karnataka 560045
 - **Direct Advisory Desk:** `+91 98453 02888`
 - **Emails:** `decorepristine@gmail.com` • `pristinedecorestudio@gmail.com`
+- **Instagram:** [@pristinedecore.studio](https://www.instagram.com/pristinedecore.studio/)
 - **GSTIN:** `29CPQPK9806M2ZU` (Established `2008`)
 
 ---

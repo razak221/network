@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import BookingDesk from '../components/BookingDesk';
+import InstagramIcon from '../components/InstagramIcon';
 import { 
   Send, 
   Phone, 
@@ -228,6 +229,21 @@ export default function ContactPage() {
                 <div className="flex items-center gap-2.5">
                   <Building2 className="w-4 h-4 text-amber-600 shrink-0" />
                   <span>Official Domain: <strong className="text-slate-900">{CONTACT_CONFIG.domain}</strong></span>
+                </div>
+
+                <div className="flex items-center gap-2.5">
+                  <InstagramIcon className="w-4 h-4 text-pink-600 shrink-0" />
+                  <span>
+                    Instagram:{' '}
+                    <a
+                      href={CONTACT_CONFIG.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold text-slate-900 hover:text-amber-700 transition-colors"
+                    >
+                      {CONTACT_CONFIG.instagramHandle}
+                    </a>
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2.5">

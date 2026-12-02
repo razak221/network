@@ -15,6 +15,7 @@ import {
 import { CONTACT_CONFIG } from '../config/contact';
 import { apiService } from '../services/api';
 import Toast from './Toast';
+import InstagramIcon from './InstagramIcon';
 
 export default function ContactSection() {
   const [form, setForm] = useState({
@@ -113,6 +114,24 @@ export default function ContactSection() {
                       {CONTACT_CONFIG.phoneDisplay}
                     </a>
                     <div className="text-xs text-emerald-700 font-bold mt-0.5">Instant Call & WhatsApp Scheduling</div>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3.5">
+                  <div className="w-11 h-11 rounded-2xl bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-600 shrink-0 shadow-soft-sm">
+                    <InstagramIcon className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-slate-500 font-semibold uppercase tracking-wider">Official Instagram Portfolio</div>
+                    <a
+                      href={CONTACT_CONFIG.instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-bold text-slate-900 hover:text-amber-700 transition-colors block"
+                    >
+                      {CONTACT_CONFIG.instagramHandle}
+                    </a>
+                    <div className="text-xs text-slate-500 mt-0.5">Live site reels, 3D walkthroughs &amp; completed projects</div>
                   </div>
                 </div>
 

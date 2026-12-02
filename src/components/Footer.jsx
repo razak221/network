@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
+import InstagramIcon from './InstagramIcon';
 import { 
   Sparkles, 
   Send, 
@@ -68,6 +69,17 @@ export default function Footer() {
                   <span className="text-slate-600">•</span>
                   <a href={`mailto:${CONTACT_CONFIG.studioEmail}`} className="hover:text-amber-300 transition-colors">
                     {CONTACT_CONFIG.studioEmail}
+                  </a>
+                </div>
+                <div className="pt-0.5">
+                  <a
+                    href={CONTACT_CONFIG.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-pink-300 hover:text-amber-300 transition-colors"
+                  >
+                    <InstagramIcon className="w-3.5 h-3.5 text-pink-400 shrink-0" />
+                    <span>Instagram: {CONTACT_CONFIG.instagramHandle}</span>
                   </a>
                 </div>
               </div>

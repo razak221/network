@@ -13,6 +13,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
+import InstagramIcon from './InstagramIcon';
 
 export default function GallerySection({ onSelectLook }) {
   const [activeCategory, setActiveCategory] = useState('all');
@@ -185,13 +186,24 @@ export default function GallerySection({ onSelectLook }) {
               High-resolution photography across luxury villas, modular kitchens, master suites, universities, and commercial fitouts.
             </p>
           </div>
-          <Link
-            to={activeCategory === 'all' ? '/gallery' : `/gallery?category=${activeCategory}`}
-            className="shrink-0 px-6 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-soft-gold hover:scale-105 active:scale-95 transition-all inline-flex items-center gap-2"
-          >
-            <span>Explore All {galleryItems.length}+ Projects</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="shrink-0 flex flex-wrap items-center gap-3">
+            <a
+              href={CONTACT_CONFIG.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="px-4 py-3 rounded-2xl bg-white border border-pink-200 hover:border-pink-400 text-pink-700 font-bold text-xs sm:text-sm inline-flex items-center gap-2 shadow-soft-sm transition-all"
+            >
+              <InstagramIcon className="w-4 h-4" />
+              <span>{CONTACT_CONFIG.instagramHandle}</span>
+            </a>
+            <Link
+              to={activeCategory === 'all' ? '/gallery' : `/gallery?category=${activeCategory}`}
+              className="px-6 py-3 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm shadow-soft-gold hover:scale-105 active:scale-95 transition-all inline-flex items-center gap-2"
+            >
+              <span>Explore All {galleryItems.length}+ Projects</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
         </div>
 
         {/* Certified Material Partners Strip */}
