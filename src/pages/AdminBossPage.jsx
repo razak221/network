@@ -215,30 +215,38 @@ export default function AdminBossPage() {
   const totalSqFt = inquiries.reduce((acc, i) => acc + (Number(i.areaSqFt) || 0), 0);
   const confirmedCount = inquiries.filter(i => i.status === 'confirmed').length;
 
-  // Export CSV
+  // Export CSV (RFC 4180 escaping, formula-injection guard, UTF-8 BOM for ₹ symbol in Excel)
   const handleExportCSV = () => {
+    const escapeCsvCell = (value) => {
+      const raw = String(value ?? '');
+      const neutralized = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${neutralized.replace(/"/g, '""')}"`;
+    };
+
     const headers = ["Ref ID", "Date", "Client Name", "Typology", "Phone", "Email", "Site Location", "Area (Sq.Ft)", "Status", "Quoted Value"];
     const rows = filteredInquiries.map(i => [
-      i.id,
-      new Date(i.createdAt).toLocaleDateString(),
-      `"${i.name || ''}"`,
-      `"${i.eventType || ''}"`,
-      `"${i.phone || ''}"`,
-      `"${i.email || ''}"`,
-      `"${i.venue || ''}"`,
-      i.areaSqFt || 0,
-      i.status || 'new',
-      `"${i.quotedAmount || 'Pending'}"`
+      escapeCsvCell(i.id),
+      escapeCsvCell(new Date(i.createdAt).toLocaleDateString()),
+      escapeCsvCell(i.name || ''),
+      escapeCsvCell(i.eventType || ''),
+      escapeCsvCell(i.phone || ''),
+      escapeCsvCell(i.email || ''),
+      escapeCsvCell(i.venue || ''),
+      Number(i.areaSqFt) || 0,
+      escapeCsvCell(i.status || 'new'),
+      escapeCsvCell(i.quotedAmount || 'Pending')
     ]);
 
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
-    const encodedUri = encodeURI(csvContent);
+    const csvString = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows.map(r => r.join(','))].join('\n');
+    const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
+    link.setAttribute("href", url);
     link.setAttribute("download", `pristine_decore_leads_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
     showNotification("Leads spreadsheet exported successfully.");
   };
 
@@ -577,7 +585,7 @@ export default function AdminBossPage() {
                 {filteredInquiries.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-slate-400 italic">
-                      No event inquiries matching your filters.
+                      No architectural inquiries matching your filters.
                     </td>
                   </tr>
                 ) : (
@@ -884,12 +892,14 @@ export default function AdminBossPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">Built-Up Area (Sq. Ft)</label>
+                  <label className="block font-bold text-slate-700 mb-1">Built-Up Area (50 – 10L Sq. Ft)</label>
                   <input
                     type="number"
+                    min={50}
+                    max={1000000}
                     value={newLead.areaSqFt}
                     onChange={(e) => setNewLead(p => ({ ...p, areaSqFt: Number(e.target.value) }))}
-                    placeholder="3500"
+                    placeholder="50 – 10,00,000"
                     className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-900"
                   />
                 </div>

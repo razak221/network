@@ -26,7 +26,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
-app.use(express.json());
+app.use(express.json({ limit: '100kb' }));
 
 // Persistent Inquiries Storage
 const DATA_DIR = resolve(__dirname, 'data');
@@ -56,13 +56,53 @@ function saveInquiries(inquiries) {
   }
 }
 
-// Token helper
-const activeTokens = new Set();
+// Signed Stateless Session Token Helper (HMAC-SHA256)
+const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const ALLOWED_INQUIRY_STATUSES = new Set(['new', 'in_review', 'quoted', 'confirmed', 'completed']);
 
 function generateToken(email) {
-  const token = crypto.randomBytes(32).toString('hex');
-  activeTokens.add(token);
-  return token;
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: email,
+      role: 'Super Administrator',
+      iat: Date.now(),
+      exp: Date.now() + TOKEN_TTL_MS
+    })
+  ).toString('base64url');
+  const signature = crypto
+    .createHmac('sha256', JWT_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${signature}`;
+}
+
+function verifyToken(token) {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, signatureB64] = parts;
+  if (!payloadB64 || !signatureB64) return null;
+
+  const expectedSig = crypto
+    .createHmac('sha256', JWT_SECRET)
+    .update(payloadB64)
+    .digest('base64url');
+
+  const sigBuf = Buffer.from(signatureB64);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+
+  try {
+    const decoded = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8'));
+    if (!decoded || typeof decoded.exp !== 'number' || decoded.exp < Date.now()) {
+      return null;
+    }
+    return decoded;
+  } catch {
+    return null;
+  }
 }
 
 function authMiddleware(req, res, next) {
@@ -70,11 +110,12 @@ function authMiddleware(req, res, next) {
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ success: false, error: 'Unauthorized: Missing or invalid token' });
   }
-  const token = authHeader.split(' ')[1];
-  // Allow demo token or activeTokens
-  if (!activeTokens.has(token) && token !== 'demo_admin_token') {
+  const token = authHeader.slice(7).trim();
+  const decoded = verifyToken(token);
+  if (!decoded) {
     return res.status(401).json({ success: false, error: 'Unauthorized: Session expired or invalid' });
   }
+  req.admin = decoded;
   next();
 }
 
@@ -228,7 +269,7 @@ app.get('/', (req, res) => {
     
     <h1>PRISTINE <span>DECORE</span> API</h1>
     <p>
-      High-performance REST backend powering <strong>pristinedecore.com</strong> for event workforce management, custom fabrication scheduling, and executive inquiry tracking.
+      High-performance REST backend powering <strong>pristinedecore.com</strong> for turnkey civil construction, luxury interior architecture, modular fabrication scheduling, and executive inquiry tracking.
     </p>
 
     <div class="grid">
@@ -311,7 +352,7 @@ app.post('/api/admin/login', (req, res) => {
   });
 });
 
-// Submit Client Event Inquiry (Public)
+// Submit Client Architectural Inquiry (Public)
 app.post('/api/inquiries', (req, res) => {
   try {
     const {
@@ -331,39 +372,48 @@ app.post('/api/inquiries', (req, res) => {
       quotedAmount,
       notes,
       source
-    } = req.body;
+    } = req.body || {};
 
-    if (!name || !phone) {
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanPhone = typeof phone === 'string' ? phone.trim() : '';
+
+    if (!cleanName || !cleanPhone) {
       return res.status(400).json({ success: false, error: 'Name and phone number are required.' });
     }
 
     const inquiries = loadInquiries();
-    const id = clientId || `PD-${Math.floor(100000 + Math.random() * 900000)}`;
+    const safeClientId = typeof clientId === 'string' ? clientId.trim() : '';
+    const hasCollision = safeClientId && inquiries.some(i => i.id === safeClientId);
+    const id = (safeClientId && !hasCollision)
+      ? safeClientId
+      : `PD-${Math.floor(100000 + Math.random() * 900000)}`;
 
     const totalCrew = crew ? Object.values(crew).reduce((a, b) => a + Number(b || 0), 0) : 0;
     const totalMaterials = materials ? Object.values(materials).reduce((a, b) => a + Number(b || 0), 0) : 0;
+    const parsedArea = Number(areaSqFt);
+    const parsedDays = Number(durationDays);
 
     const newInquiry = {
       id,
       createdAt: new Date().toISOString(),
-      name,
-      company: company || 'Direct Client',
-      phone,
-      email: email || '',
-      eventType: eventType || 'Luxury Interior Architecture',
-      venue: venue || 'Bengaluru / Site TBD',
-      areaSqFt: Number(areaSqFt || 0),
-      durationDays: Number(durationDays || 1),
-      eventDate: eventDate || '',
+      name: cleanName,
+      company: typeof company === 'string' && company.trim() ? company.trim() : 'Direct Client',
+      phone: cleanPhone,
+      email: typeof email === 'string' ? email.trim() : '',
+      eventType: typeof eventType === 'string' && eventType.trim() ? eventType.trim() : 'Luxury Interior Architecture',
+      venue: typeof venue === 'string' && venue.trim() ? venue.trim() : 'Bengaluru / Site TBD',
+      areaSqFt: Number.isFinite(parsedArea) && parsedArea > 0 ? Math.round(parsedArea) : 0,
+      durationDays: Number.isFinite(parsedDays) && parsedDays > 0 ? Math.round(parsedDays) : 1,
+      eventDate: typeof eventDate === 'string' ? eventDate.trim() : '',
       totalCrew,
       crew: crew || {},
       totalMaterials,
       materials: materials || {},
-      customRequest: customRequest || '',
+      customRequest: typeof customRequest === 'string' ? customRequest.trim() : '',
       status: 'new',
-      source: source || 'web_portal',
-      quotedAmount: quotedAmount || 'Pending Quote',
-      notes: notes || 'New architectural inquiry via pristinedecore.com'
+      source: typeof source === 'string' && source.trim() ? source.trim() : 'web_portal',
+      quotedAmount: typeof quotedAmount === 'string' && quotedAmount.trim() ? quotedAmount.trim() : 'Pending Quote',
+      notes: typeof notes === 'string' && notes.trim() ? notes.trim() : 'New architectural inquiry via pristinedecore.com'
     };
 
     inquiries.unshift(newInquiry);
@@ -419,20 +469,31 @@ app.get('/api/admin/stats', authMiddleware, (req, res) => {
   const inquiries = loadInquiries();
   const totalInquiries = inquiries.length;
   const newCount = inquiries.filter(i => i.status === 'new').length;
+  const inReviewCount = inquiries.filter(i => i.status === 'in_review').length;
   const quotedCount = inquiries.filter(i => i.status === 'quoted').length;
   const confirmedCount = inquiries.filter(i => i.status === 'confirmed').length;
-  const totalCrewHeadcount = inquiries.reduce((acc, i) => acc + (i.totalCrew || 0), 0);
-  const mallVenuesCount = inquiries.filter(i => (i.venue && i.venue.toLowerCase().includes('mall')) || (i.eventType && i.eventType.toLowerCase().includes('mall'))).length;
+  const completedCount = inquiries.filter(i => i.status === 'completed').length;
+  const totalAreaSqFt = inquiries.reduce((acc, i) => acc + (Number(i.areaSqFt) || 0), 0);
+  const commercialFitoutsCount = inquiries.filter(i =>
+    (i.eventType && /commercial|corporate|office|retail|fitout/i.test(i.eventType)) ||
+    (i.venue && /commercial|tech park|business/i.test(i.venue))
+  ).length;
+  const campusProjectsCount = inquiries.filter(i =>
+    i.eventType && /school|college|university|campus|institutional/i.test(i.eventType)
+  ).length;
 
   res.json({
     success: true,
     stats: {
       totalInquiries,
       newCount,
+      inReviewCount,
       quotedCount,
       confirmedCount,
-      totalCrewHeadcount,
-      mallVenuesCount
+      completedCount,
+      totalAreaSqFt,
+      commercialFitoutsCount,
+      campusProjectsCount
     }
   });
 });
@@ -440,7 +501,14 @@ app.get('/api/admin/stats', authMiddleware, (req, res) => {
 // Update Inquiry Status / Notes
 app.patch('/api/admin/inquiries/:id', authMiddleware, (req, res) => {
   const { id } = req.params;
-  const { status, notes, quotedAmount } = req.body;
+  const { status, notes, quotedAmount } = req.body || {};
+
+  if (status !== undefined && !ALLOWED_INQUIRY_STATUSES.has(status)) {
+    return res.status(400).json({
+      success: false,
+      error: `Invalid status value. Allowed values: ${Array.from(ALLOWED_INQUIRY_STATUSES).join(', ')}`
+    });
+  }
 
   const inquiries = loadInquiries();
   const index = inquiries.findIndex(i => i.id === id);
@@ -449,9 +517,9 @@ app.patch('/api/admin/inquiries/:id', authMiddleware, (req, res) => {
     return res.status(404).json({ success: false, error: 'Inquiry not found' });
   }
 
-  if (status) inquiries[index].status = status;
-  if (notes !== undefined) inquiries[index].notes = notes;
-  if (quotedAmount !== undefined) inquiries[index].quotedAmount = quotedAmount;
+  if (status !== undefined) inquiries[index].status = status;
+  if (notes !== undefined) inquiries[index].notes = String(notes);
+  if (quotedAmount !== undefined) inquiries[index].quotedAmount = String(quotedAmount);
   inquiries[index].updatedAt = new Date().toISOString();
 
   saveInquiries(inquiries);

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /adminboss
+
+Sitemap: https://pristinedecore.com/sitemap.xml

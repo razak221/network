@@ -14,17 +14,33 @@ import {
   Layers
 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
+import { apiService } from '../services/api';
 import Toast from '../components/Toast';
 
 export default function BespokePage() {
   const [customWish, setCustomWish] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [clientPhone, setClientPhone] = useState('');
   const [toastMsg, setToastMsg] = useState('');
 
-  const handleSendWish = (e) => {
+  const handleSendWish = async (e) => {
     e.preventDefault();
     if (!customWish.trim()) return;
-    const msg = `*CUSTOM BESPOKE REQUEST - PRISTINE DECORE (pristinedecore.com)*\n\nRequest details:\n"${customWish}"\n\nPlease let me know feasibility, lead time, and sample availability!`;
-    setToastMsg("Custom brief dispatched to architectural sourcing atelier!");
+
+    const cleanWish = customWish.trim();
+    const res = await apiService.submitClientInquiry({
+      name: clientName.trim() || 'Bespoke Concierge Lead',
+      phone: clientPhone.trim() || 'WhatsApp Initiated',
+      eventType: 'Bespoke Material & Joinery Concierge',
+      customRequest: cleanWish,
+      notes: `Bespoke Atelier Page Inquiry: ${cleanWish}`,
+      source: 'bespoke_page'
+    });
+
+    const msg = `*CUSTOM BESPOKE REQUEST - PRISTINE DECORE (pristinedecore.com)*\n${clientName.trim() ? `*Client:* ${clientName.trim()}\n` : ''}${clientPhone.trim() ? `*Phone:* ${clientPhone.trim()}\n` : ''}${res?.id ? `*Ref ID:* ${res.id}\n` : ''}\nRequest details:\n"${cleanWish}"\n\nPlease let me know feasibility, lead time, and sample availability!`;
+    setToastMsg(res?.id
+      ? `Brief logged (${res.id}) & dispatched to architectural sourcing atelier!`
+      : "Custom brief dispatched to architectural sourcing atelier!");
     window.open(CONTACT_CONFIG.getWhatsAppUrl(msg), '_blank');
   };
 
@@ -68,6 +84,23 @@ export default function BespokePage() {
           </div>
 
           <form onSubmit={handleSendWish} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <input
+                type="text"
+                value={clientName}
+                onChange={(e) => setClientName(e.target.value)}
+                placeholder="Your Name / Studio (optional)"
+                className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white transition-all"
+              />
+              <input
+                type="tel"
+                value={clientPhone}
+                onChange={(e) => setClientPhone(e.target.value)}
+                placeholder="WhatsApp / Phone Number (optional)"
+                className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white transition-all"
+              />
+            </div>
+
             <textarea
               rows={4}
               value={customWish}

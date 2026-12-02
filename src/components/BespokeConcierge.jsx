@@ -11,14 +11,30 @@ import {
   Compass
 } from 'lucide-react';
 import { CONTACT_CONFIG } from '../config/contact';
+import { apiService } from '../services/api';
 
 export default function BespokeConcierge() {
   const [customWish, setCustomWish] = useState('');
+  const [clientName, setClientName] = useState('');
+  const [clientPhone, setClientPhone] = useState('');
+  const [submittedRef, setSubmittedRef] = useState('');
 
-  const handleSendWish = (e) => {
+  const handleSendWish = async (e) => {
     e.preventDefault();
     if (!customWish.trim()) return;
-    const msg = `*BESPOKE MATERIAL / JOINERY REQUEST - PRISTINE DECORE*\n\nRequest details:\n"${customWish}"\n\nPlease let me know material availability, sample delivery, and pricing!`;
+
+    const cleanWish = customWish.trim();
+    const res = await apiService.submitClientInquiry({
+      name: clientName.trim() || 'Bespoke Concierge Lead',
+      phone: clientPhone.trim() || 'WhatsApp Initiated',
+      eventType: 'Bespoke Material & Joinery Concierge',
+      customRequest: cleanWish,
+      notes: `Bespoke Atelier Inquiry: ${cleanWish}`,
+      source: 'bespoke_concierge'
+    });
+    if (res?.id) setSubmittedRef(res.id);
+
+    const msg = `*BESPOKE MATERIAL / JOINERY REQUEST - PRISTINE DECORE*\n${clientName.trim() ? `*Client:* ${clientName.trim()}\n` : ''}${clientPhone.trim() ? `*Phone:* ${clientPhone.trim()}\n` : ''}${res?.id ? `*Ref ID:* ${res.id}\n` : ''}\nRequest details:\n"${cleanWish}"\n\nPlease let me know material availability, sample delivery, and pricing!`;
     window.open(CONTACT_CONFIG.getWhatsAppUrl(msg), '_blank');
   };
 
@@ -96,6 +112,22 @@ export default function BespokeConcierge() {
           </div>
 
           <form onSubmit={handleSendWish} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input
+                type="text"
+                placeholder="Your Name (optional)"
+                value={clientName}
+                onChange={(e) => setClientName(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white"
+              />
+              <input
+                type="tel"
+                placeholder="WhatsApp / Phone (optional)"
+                value={clientPhone}
+                onChange={(e) => setClientPhone(e.target.value)}
+                className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white"
+              />
+            </div>
             <div className="relative">
               <input
                 type="text"
@@ -112,6 +144,11 @@ export default function BespokeConcierge() {
                 <span>Ask Atelier</span>
               </button>
             </div>
+            {submittedRef && (
+              <p className="text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl py-2 px-3">
+                Brief logged cleanly under Ref <span className="font-mono font-bold">{submittedRef}</span> and queued for WhatsApp atelier desk.
+              </p>
+            )}
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-slate-500 font-medium">
               <span className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-teal-600" />

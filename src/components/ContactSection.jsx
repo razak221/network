@@ -259,19 +259,20 @@ export default function ContactSection() {
                       >
                         <option value="Turnkey Luxury Villa">Turnkey Luxury Villa (Civil + Interior)</option>
                         <option value="High-End Apartment Interior">High-End Apartment / Penthouse Interior</option>
+                        <option value="School, College & University Campus">School, College &amp; University (Interior &amp; Exterior)</option>
                         <option value="Commercial Corporate Fitout">Commercial Office / Corporate Fitout</option>
-                        <option value="Modular Kitchen & Wardrobes">Modular Kitchen & Bespoke Wardrobes</option>
-                        <option value="Structural Renovation">Structural Renovation & Elevation Redesign</option>
-                        <option value="Architectural Blueprinting Only">Architectural Blueprinting & 3D Renders</option>
+                        <option value="Modular Kitchen & Wardrobes">Modular Kitchen &amp; Bespoke Wardrobes</option>
+                        <option value="Structural Renovation">Structural Renovation &amp; Elevation Redesign</option>
+                        <option value="Architectural Blueprinting Only">Architectural Blueprinting &amp; 3D Renders</option>
                       </select>
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Approximate Area (Sq. Ft)</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">Approximate Area (50 – 10,00,000 Sq. Ft)</label>
                     <input
                       type="text"
-                      placeholder="e.g. 3,500 sq.ft or 4 BHK Duplex"
+                      placeholder="e.g. 50 sq.ft to 10,00,000 sq.ft (e.g. 3,500 sq.ft)"
                       value={form.areaSqFt}
                       onChange={(e) => setForm({ ...form, areaSqFt: e.target.value })}
                       className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white"

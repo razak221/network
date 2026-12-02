@@ -298,10 +298,11 @@ export default function ContactPage() {
                     >
                       <option value="Turnkey Luxury Villa">Turnkey Luxury Villa (Civil + Interior)</option>
                       <option value="Penthouse Interior">Penthouse / Luxury Apartment Interior</option>
+                      <option value="School, College & University Campus">School, College &amp; University (Interior &amp; Exterior)</option>
                       <option value="Commercial Corporate Fitout">Commercial Corporate Office Fitout</option>
-                      <option value="Modular Kitchen & Wardrobes">Modular Kitchen & Custom Wardrobes</option>
-                      <option value="Structural Renovation">Structural Renovation & Elevation Redesign</option>
-                      <option value="Architectural Blueprinting Only">Architectural Blueprinting & 3D Renders</option>
+                      <option value="Modular Kitchen & Wardrobes">Modular Kitchen &amp; Custom Wardrobes</option>
+                      <option value="Structural Renovation">Structural Renovation &amp; Elevation Redesign</option>
+                      <option value="Architectural Blueprinting Only">Architectural Blueprinting &amp; 3D Renders</option>
                     </select>
                   </div>
                 </div>
@@ -319,10 +320,10 @@ export default function ContactPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Built-Up Area (Sq. Ft)</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Built-Up Area (50 – 10,00,000 Sq. Ft)</label>
                     <input
                       type="text"
-                      placeholder="e.g. 4,500 sq.ft"
+                      placeholder="e.g. 50 sq.ft to 10,00,000 sq.ft (e.g. 4,500 sq.ft)"
                       value={form.areaSqFt}
                       onChange={(e) => setForm(prev => ({ ...prev, areaSqFt: e.target.value }))}
                       className="w-full px-4 py-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-amber-500 focus:bg-white transition-all"

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
@@ -7,18 +7,30 @@ import ScrollToTop from './components/ScrollToTop';
 import ErrorBoundary from './components/ErrorBoundary';
 import { Analytics } from '@vercel/analytics/react';
 
-// Dedicated Separate Pages
+// Primary landing kept eager for instant first paint; sub-routes split on demand
 import HomePage from './pages/HomePage';
-import LandingPage from './pages/LandingPage';
-import QuoteBuilderPage from './pages/QuoteBuilderPage';
-import ManpowerPage from './pages/ManpowerPage';
-import ProductionPage from './pages/ProductionPage';
-import MallOperationsPage from './pages/MallOperationsPage';
-import GalleryPage from './pages/GalleryPage';
-import BespokePage from './pages/BespokePage';
-import AboutPage from './pages/AboutPage';
-import ContactPage from './pages/ContactPage';
-import AdminBossPage from './pages/AdminBossPage';
+
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const QuoteBuilderPage = lazy(() => import('./pages/QuoteBuilderPage'));
+const ManpowerPage = lazy(() => import('./pages/ManpowerPage'));
+const ProductionPage = lazy(() => import('./pages/ProductionPage'));
+const MallOperationsPage = lazy(() => import('./pages/MallOperationsPage'));
+const GalleryPage = lazy(() => import('./pages/GalleryPage'));
+const BespokePage = lazy(() => import('./pages/BespokePage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const AdminBossPage = lazy(() => import('./pages/AdminBossPage'));
+
+function RouteLoaderFallback() {
+  return (
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 bg-[#FAF9F5] text-slate-600">
+      <div className="w-8 h-8 rounded-full border-2 border-amber-500 border-t-transparent animate-spin" />
+      <span className="text-xs font-mono tracking-wider uppercase text-slate-500">
+        Loading Architectural Workspace...
+      </span>
+    </div>
+  );
+}
 
 const ROUTE_SEO = {
   '/': {
@@ -107,23 +119,25 @@ function AppContent() {
 
       {/* Main Multi-Page Dynamic Route View */}
       <main className="flex-grow">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/landing" element={<LandingPage />} />
-          <Route path="/vip" element={<LandingPage />} />
-          <Route path="/quote" element={<QuoteBuilderPage />} />
-          <Route path="/builder" element={<QuoteBuilderPage />} />
-          <Route path="/manpower" element={<ManpowerPage />} />
-          <Route path="/production" element={<ProductionPage />} />
-          <Route path="/mall-operations" element={<MallOperationsPage />} />
-          <Route path="/gallery" element={<GalleryPage />} />
-          <Route path="/bespoke" element={<BespokePage />} />
-          <Route path="/about" element={<AboutPage />} />
-          <Route path="/contact" element={<ContactPage />} />
-          {/* Secret Private Admin Route */}
-          <Route path="/adminboss" element={<AdminBossPage />} />
-          <Route path="*" element={<HomePage />} />
-        </Routes>
+        <Suspense fallback={<RouteLoaderFallback />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/landing" element={<LandingPage />} />
+            <Route path="/vip" element={<LandingPage />} />
+            <Route path="/quote" element={<QuoteBuilderPage />} />
+            <Route path="/builder" element={<QuoteBuilderPage />} />
+            <Route path="/manpower" element={<ManpowerPage />} />
+            <Route path="/production" element={<ProductionPage />} />
+            <Route path="/mall-operations" element={<MallOperationsPage />} />
+            <Route path="/gallery" element={<GalleryPage />} />
+            <Route path="/bespoke" element={<BespokePage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            {/* Secret Private Admin Route */}
+            <Route path="/adminboss" element={<AdminBossPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
       </main>
 
       {/* Render public Footer and Floating Quick Action on consumer routes */}

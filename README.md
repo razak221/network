@@ -18,13 +18,14 @@ Pristine Decore is a premier architectural and civil engineering studio deliveri
    - Custom fluted veneer wall panelling, walk-in wardrobes, and acoustic false ceilings.
    - Zero-VOC Italian polyurethane (PU) finishes.
 
-3. **Commercial Fitouts & Statutory Governance:**
+3. **Institutional Campuses & Commercial Fitouts:**
+   - Schools, colleges, and university interiors & exteriors (smart classrooms, STEM labs, acoustic auditoriums, and stone-clad academic blocks).
    - High-end corporate headquarters, retail flagship boutiques, and commercial complexes.
    - Acoustic drywall partitioning, centralized VRV/HVAC ducting, and NBC 2016 fire compliance.
    - Dedicated senior site engineer stationed full-time on-site with daily digital logs.
 
 4. **Real-Time Cost Estimator & Interactive 3D BOQ Studio:**
-   - Interactive square-footage calculator by typology and finish tier (Premium, Luxury, Royal).
+   - Interactive square-footage calculator spanning **50 sq. ft. to 10,00,000 sq. ft.** (`1,000,000`), starting from **₹1,000 / sq. ft.** across finish tiers (Signature, Luxury, Bespoke Ultra).
    - Interactive 3D perspective architectural visualizer with CAD markings, camera presets, marble/oak finish swatches, and day/night lighting.
    - Instant printable B2B proposal and itemized Bill of Quantities (BOQ) with WhatsApp dispatch.
 
@@ -39,7 +40,7 @@ Pristine Decore is a premier architectural and civil engineering studio deliveri
 # 1. Install frontend dependencies
 npm install
 
-# 2. Start local Vite frontend server (runs on http://localhost:5173)
+# 2. Start local Vite frontend server (runs on http://localhost:3000)
 npm run dev
 
 # 3. Start local backend API server (optional, port 5001)
@@ -51,6 +52,15 @@ npm test
 # 5. Build for production
 npm run build
 ```
+
+---
+
+## 📍 Studios & Contact Directory
+- **Registered HQ:** No. 9SP 25, 2nd Stage, HBR Layout, Kadugondanahalli, C.I. Ramaiah Layout, RT Nagar Post, Bengaluru, Karnataka 560032
+- **Corporate Studio Lounge:** WeWork Manyata Redwood, 9th Floor, Block D3, Manyata Tech Park Rd, Thanisandra, Bengaluru, Karnataka 560045
+- **Direct Advisory Desk:** `+91 98453 02888`
+- **Emails:** `decorepristine@gmail.com` • `pristinedecorestudio@gmail.com`
+- **GSTIN:** `29CPQPK9806M2ZU` (Established `2008`)
 
 ---
 
